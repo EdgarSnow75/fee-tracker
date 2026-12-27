@@ -1,0 +1,8 @@
+.fee-tracker-venv/
+__pycache__/
+*.egg-info/
+.env
+.env.*
+/scratch/
+.claude/settings.local.json
+CLAUDE.local.md

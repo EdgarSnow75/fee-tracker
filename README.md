@@ -1,0 +1,1 @@
+This program keeps every fee of a payment channel with its source and who approved it.
