@@ -10,7 +10,7 @@ This program keeps every fee change entries and provides auditability by keeping
 
 ### The checks
 
-The checks run in two groups. The first group runs the first four checks all in order regardless of how many checks a row fails and then the second group runs the checks all in order and stops at the first failed check. A failed row may give up to 5 reasons for failing the checks. Two reasons must be concatenated with a semicolon and a space: "percent is not a number: n/a; start date is not a date: 31 Sep 2026"
+The checks run in two groups. The first group runs the first four checks all in order regardless of how many checks a row fails. Then, only if a row passes all the four checks in the first group, the second group runs the checks all in order and stops at the first failed check. A failed row may give up to 4 reasons for failing the checks. Two reasons must be concatenated with a semicolon and a space: "percent is not a number: n/a; start date is not a date: 31 Sep 2026" 
 
 Check Group 1:
 - The channel is one of ours
@@ -36,14 +36,26 @@ Check Group 2:
 
 ## Saving
 These are the rules when it comes to saving an entry to the database:
-- Every row must end up with exactly one of the three ways: Saved (passed all checks), already known (failed the changes something or any relevant check) or refused(fails multiple checks)
+- Every row must end up with exactly one of the three ways: Saved (passed all checks), already known (fails we do not have it yet check) or refused(fails at least one other check)
     - To enforce that all rows end up in one of these three ways, the three row counts of each category must equal to the total number of rows
-- When a new valid fee comes in, the old fee must be closed with the new fee's entered at date as its valid_to and the old fee's valid_to becomes the new_fee's valid_from. The old fee must be not be changed in any other fashion and it is never deleted to maintain records.
+- When a new valid fee comes in, the old fee must be closed with the new fee's start date (valid_from) as its valid_to. The old fee must be not be changed in any other fashion and it is never deleted to maintain records.
 - The source column of a fee must consists of the source file and the line where the fee change is mentioned such as lotus.csv line 9
-- A refused row is kept in the refused_rows table and any new saved entry that matches the exact source and line with that entry must remove it.
+- A refused row is kept in the refused_rows table and loading the exact source file first removes all matching rows in the refused_rows table.
 - The loader reads a file, it is one transaction from reading to saving or refusing it so if anything happens in the middle, nothing must be saved or committed.
-- A file that is missing one of the four column is not loaded at all and must be given an error message: "fees: lotus.csv: no column named Valid From"
+- A file that is missing one of the four column is not loaded at all and must be given an error message: "fees: lotus.csv: no column named Valid from" with exit code 1.
 - Percentages and fixed fee are shown with two decimals
+
+Example Output Layout:
+lotus.csv: 9 rows read, 5 saved, 1 already known, 3 refused
+  line 6: percent is not a number: n/a
+
+channel            percent  fixed  since       10.00 costs
+Coral Pay PH        no fee
+Lotus QR TH           0.90   0.00  2026-01-01         0.09
+
+Lotus Wallet MY
+  2026-01-01 to 2026-07-01      1.80% + 0.05  lotus.csv line 3, entered by edgar
+  2026-07-01 to further notice  1.90% + 0.05  lotus.csv line 5, entered by edgar
 
 ## Commands
 These show the commands that the user should be able to run from a terminal and the examples of the outputs
