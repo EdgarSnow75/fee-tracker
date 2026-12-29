@@ -29,7 +29,9 @@ Check Group 2:
 | The start date is there, and it is a real date | `start date is missing`, or `start date is not a date: 31 Sep 2026` |
 | We do not have it yet: no fee of this channel has the same percentage, fixed fee and start date | No reason. The row counts as already known |
 | The percentage is from 0 to 100 | `percent is out of range: 280.00` |
+| The percentage has at most two decimals. Zeroes at the end doesn't count | percent has more than two decimals: 3.005 |
 | The fixed fee is 0 or more | `fixed fee is negative: -0.05` |
+| The fixed fee has at most two decimals. Zeroes at the end doesn't count | fixed fee has more than two decimals: 2.009 |
 | It starts after the latest fee, the one with no end date | `starts 2026-03-01, not after the latest fee, which starts 2026-06-01` |
 | It changes something | `nothing changes: the fee is already 2.50% + 0.00` |
 | The percentage is at most double and at least half of the latest one | `percent jumps from 1.90 to 19.00` |
