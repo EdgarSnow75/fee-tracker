@@ -59,6 +59,14 @@ SOURCES = {
         percent_suffix="%",
         fixed_shift=-2,  # cents
     ),
+    "our_sheet": SourceFormat(
+        delimiter=",",
+        channel="channel",
+        percent="percent",
+        fixed="fixed",
+        start="from",
+        date_format="%Y-%m-%d",
+    ),
 }
 
 

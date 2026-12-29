@@ -98,6 +98,7 @@ def test_add_channels_adds_every_channel(engine, root):
                 (7, "start date is not a date: 31 Sep 2026"),
             ],
         ),
+        ("our_sheet", 3, 3, 0, []),
     ],
 )
 def test_load_file_sorts_every_row(

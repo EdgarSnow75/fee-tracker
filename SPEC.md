@@ -7,6 +7,7 @@ This program keeps every fee change entries and provides auditability by keeping
 |maple | method | rate, a fraction: 0.03 means 3 percent | fixed_fee, in dollars	| effective, such as 2026-06-01	| comma |
 | lotus	| Channel | Rate (%), in percent	| Fixed (USD), in dollars |	Valid from, day first: 01/07/2026 is 1 July	| semicolon |
 |reef	| Service	| Share kept, in percent, with a % sign	| Fixed (cents): 5 means 0.05 dollars	| Starts, such as 1 Nov 2026	| comma |
+| our_sheet | channel | percent, 1.2 means 1.2 percent | fixed, in dollars| from, y/m/d | comma |
 
 ### The checks
 

@@ -29,14 +29,14 @@ REPORTS = [
 
 TABLE = """\
 channel            percent  fixed  since       10.00 costs
-Coral Pay PH        no fee
+Coral Pay PH          2.00   0.05  2026-12-01         0.25
 Lotus QR TH           0.90   0.00  2026-01-01         0.09
 Lotus Wallet MY       1.90   0.05  2026-07-01         0.24
 Lotus Wallet TH       2.50   0.00  2026-11-15         0.25
 Maple Card SG         2.80   0.15  2026-10-01         0.43
 Maple Card TH         3.20   0.10  2026-06-01         0.42
-Palm Transfer ID    no fee
-Palm Transfer PH    no fee
+Palm Transfer ID      1.00   0.25  2026-01-01         0.35
+Palm Transfer PH      1.20   0.20  2026-01-01         0.32
 Reef Mobile ID       11.50   0.00  2026-05-01         1.15
 Reef Mobile PH       13.00   0.05  2026-11-01         1.35
 """
@@ -90,7 +90,7 @@ def test_demo_without_the_data_files_changes_nothing(
 
     assert capsys.readouterr().err.startswith("fees: ")
     with demo.connect() as conn:
-        assert conn.scalar(text("SELECT count(*) FROM fee_versions")) == 13
+        assert conn.scalar(text("SELECT count(*) FROM fee_versions")) == 16
 
 
 def test_list_shows_every_channel(fees_db, capsys):
@@ -154,7 +154,10 @@ def test_history_of_a_channel_without_a_fee(fees_db, capsys):
     run_demo(fees_db, capsys)
     assert main(["history", "Coral Pay PH"]) == 0
 
-    assert capsys.readouterr().out == "Coral Pay PH\n  no fee\n"
+    assert (
+        capsys.readouterr().out
+        == "Coral Pay PH\n  2026-12-01 to further notice  2.00% + 0.05  our_sheet.csv line 4, entered by edgar\n"
+    )
 
 
 def test_history_of_an_unknown_channel_fails(fees_db, capsys):
