@@ -64,8 +64,8 @@ Lotus Wallet MY
 
 ## Commands
 These show the commands that the user should be able to run from a terminal and the examples of the outputs
-- ``` fees demo --by NAME ``` This command should empty the tables, add the channels from data/channels.csv and loads the file of every source from data/files. NAME is the person that goes into the entered_by column in fee_revisions and relevant tables
-- ```fees load SOURCE FILE --by NAME ``` loads one source file. Again, NAME is the person that goes into the entered_by column in fee_revisions and relevant tables
+- ``` fees demo --by NAME ``` This command should empty the tables, add the channels from data/channels.csv and loads the file of every source from data/files. NAME is the person that goes into the entered_by column in fee_versions and relevant tables
+- ```fees load SOURCE FILE --by NAME ``` loads one source file. Again, NAME is the person that goes into the entered_by column in fee_versions and relevant tables
 - ``` fees list ``` should show all the channels by name, with the fee that they are charging for today along with percentage of what they take from payments, the fixed fee that they take per payment, start date and what a payment of 10.00 dollar would cost which should be rounded to cents. Additional option ``` --on 2026-12-28 ``` would show another day. Any channel that does not have a valid fee should have "no fee".
 - ``` fees history CHANNEL ``` should show the history of fees for one channel with the oldest first, including who entered it, what its source is and who approved it if anybody did. 
 
@@ -98,7 +98,7 @@ The checks must run the first two checks first and only after the first two chec
 
 ## Waiting or stopped
 - If the notice does not mention a part like a missing fixed fee, that part stay as it is in the latest fee. 
-- If the reply of the LLM passes every check, it gets the `waiting` status which waits for a person to approve it and add it to fee_revisions tables from the proposals table.
+- If the reply of the LLM passes every check, it gets the `waiting` status which waits for a person to approve it and add it to fee_versions tables from the proposals table.
 - Any other replies must be in the `stopped` status with all the reasons for why it stopped listed. The person for approval will read the notice.
 - If the notice names a percentage that is either not the latest fee (which means that fee does not match it) nor the new one (two percentages like 1.90 and 2.80 inside the same notice), we set it to `stopped` with a warning: ```the notice also names 1.90%; read it in full```
 - Reading a notice will replace its propsal unless somebody has decided on approving, refusing or skipping
