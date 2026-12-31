@@ -1,4 +1,4 @@
-DROP TABLE IF EXISTS refused_rows, fee_versions, channels;
+DROP TABLE IF EXISTS proposals, refused_rows, fee_versions, channels;
 
 CREATE TABLE channels(
     id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY, 
@@ -35,3 +35,20 @@ CREATE TABLE refused_rows(
     seen_at TIMESTAMPTZ NOT NULL
 );
 
+CREATE TABLE proposals(
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    notice TEXT NOT NULL,
+    reply TEXT NOT NULL,
+    model TEXT NOT NULL,
+    remarks TEXT NOT NULL,
+    status TEXT NOT NULL CONSTRAINT known_status CHECK (status IN ('waiting', 'stopped', 'approved', 'refused')),
+    channel_id INTEGER REFERENCES channels(id),
+    percent NUMERIC(5, 2),
+    fixed NUMERIC(6, 2),
+    valid_from DATE,
+    sentence TEXT,
+    created_at TIMESTAMPTZ NOT NULL,
+    decided_by TEXT,
+    decided_at TIMESTAMPTZ,
+    CONSTRAINT decision_has_a_name CHECK((decided_by IS NOT NULL) = (status IN ('approved', 'refused')))
+)
