@@ -29,7 +29,7 @@ Check Group 2:
 | The percentage is there, and it is a number | `percent is missing`, or `percent is not a number: n/a` |
 | The fixed fee is there, and it is a number | `fixed fee is missing`, or `fixed fee is not a number: x` |
 | The start date is there, and it is a real date | `start date is missing`, or `start date is not a date: 31 Sep 2026` |
-| We do not have it yet: no fee of this channel has the same percentage, fixed fee and start date | `No reason. The row counts as already known` |
+| We do not have it yet: no fee of this channel has the same percentage, fixed fee and start date | No reason. The row counts as already known |
 | The percentage is from 0 to 100 | `percent is out of range: 280.00` |
 | The percentage has at most two decimals. Zeroes at the end doesn't count | `percent has more than two decimals: 3.005` |
 | The fixed fee is 0 or more | `fixed fee is negative: -0.05` |
@@ -84,24 +84,24 @@ The order of the fields must be preserved. The LLM model will get the text of pr
 ``` fees read PATH ... ``` can take a notice, many notices or a multiple notices inside a folder. It reads the .txt notices by name.
 
 ## Checks on Reply
-The checks must run the first two checks first and only after the first two checks of the reply fitting the form and its being not empty is correct, the rest of the checks can be run. The first two checks are enough to be the sole reasons of failure for the Reply's validity check. 
+The first two checks run first, in order, and the first one that fails is the only reason. If both pass, all the checks from "There is an entry for each column" down to the date run, and every reason is listed. The rules of check group 2 in part 1 run last, and only if no check before them has failed. A field that is null is not looked up in the notice, because most letters do not mention the fixed fee.
 | Check	| Reason when it fails |
 | --- | --- |
 | The reply fits the form |	`the reply does not fit the form: percent` |
 | It is not empty: there is a channel, a percentage or a fixed fee |	`no single fee change found` |
-| There is an entry for each column: a channel, a start date, and a percentage or a fixed fee	| `no channel, no start date, no new fee` |
+| There is an entry for each column: a channel, a start date, and a percentage or a fixed fee	| `no channel`, `no start date`, `no new fee` |
 | The sentence stands in the notice, word for word. Line breaks and double spaces do not count | `the sentence is not in the notice` |
 |The percentage stands in the notice, before a % sign or the word percent |	`28.00% is not in the notice` |
 | The fixed fee stands in the notice, after USD or a dollar sign |	`0.10 dollars is not in the notice` |
 | The date stands in the notice, written as 1 January 2027, 1 Jan 2027, January 1, 2027, 01/01/2027 or 2027-01-01 |	`2027-01-10 is not in the notice` |
-| The rules of check group 2 in part 1, except "We do not have it yet" | `The reasons of group 2` |
+| The rules of check group 2 in part 1, except "We do not have it yet" | The reasons of group 2 |
 
 ## Waiting or stopped
 - If the notice does not mention a part like a missing fixed fee, that part stay as it is in the latest fee. 
 - If the reply of the LLM passes every check, it gets the `waiting` status which waits for a person to approve it and add it to fee_versions tables from the proposals table.
 - Any other replies must be in the `stopped` status with all the reasons for why it stopped listed. The person for approval will read the notice.
-- If the notice names a percentage that is either not the latest fee (which means that fee does not match it) nor the new one (two percentages like 1.90 and 2.80 inside the same notice), we set it to `stopped` with a warning: ```the notice also names 1.90%; read it in full```
-- Reading a notice will replace its propsal unless somebody has decided on approving, refusing or skipping
+- If the notice names a percentage that is either not the latest fee (which means that fee does not match it) nor the new one (two percentages like 1.90 and 2.80 inside the same notice), we add a warning: ```the notice also names 1.90%; read it in full```
+- Reading a notice will replace its propsal unless somebody has decided on approving, or refusing
 - Example Output after ```fees read``` :
 ```
 p1.txt: proposal 1, waiting
@@ -114,7 +114,7 @@ p3.txt: proposal 3, stopped
 Using ``` fees review --by NAME ``` goes through all the waiting proposals
 - For each, it should show the channel, the fee now, the new fee, the sentence and any warning
   - ``` It asks approve, refuse or skip? [a/r/s] ```  with keyboard input from the user. If its refused, set the proposal to `refused`. Pressing skip will present another proposal after this one. 
-  - An approval will perform the check_fees again because the fee may have changed since the proposal. If the check fails, the program prints not saved: with the reason and it must not change or add anything and the proposal will still wait.
+  - An approval will perform the check_fee again because the fee may have changed since the proposal. If the check fails, the program prints `not saved:` with the reason and it must not change or add anything and the proposal will still wait. If this fee is already added, print `not saved:` with the reason `this fee is already in`.
 - If the check_fee passes after an approval, in one transaction, it should mark the proposal, only if its still waiting (conditional check), changes the current fee's valid_to to the new_fee's valid_from and add the new fee. Set that proposal to `approved`
 - source is the name of the notice, entered_by is fees read and approved_by is NAME
 - When a fee cannot be saved, print ``` not saved: ``` with the reason (``` somebody else has already decided ``` if the proposal has been decided already by other people)
