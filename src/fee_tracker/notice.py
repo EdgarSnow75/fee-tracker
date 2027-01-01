@@ -107,6 +107,11 @@ def check_reply(answer: BaseModel, notice: str) -> list[str]:
     if answer.percent is None and answer.fixed is None:
         reasons.append("no new fee")
 
+    if answer.channel is not None:
+        # "Reef Mobile PH" is looked up as "Reef Mobile", without the country.
+        name = answer.channel.rsplit(" ", 1)[0]
+        if not _names_text(notice, name):
+            reasons.append(f"{name} is not in the notice")
     if answer.sentence is not None:
         sentence = _one_line(answer.sentence)
         if not sentence or sentence not in _one_line(notice):
@@ -190,8 +195,12 @@ def _names_date(notice: str, day: date) -> bool:
         f"{day.day:02}/{day.month:02}/{day.year}",
         day.isoformat(),
     ]
-    text = _one_line(notice)
-    return any(
-        re.search(rf"(?<!\w){re.escape(spelling)}(?!\w)", text, re.IGNORECASE)
-        for spelling in spellings
+    return any(_names_text(notice, spelling) for spelling in spellings)
+
+
+def _names_text(notice: str, words: str) -> bool:
+    """As whole words. Capital letters, line breaks and double spaces do not count."""
+    found = re.search(
+        rf"(?<!\w){re.escape(words)}(?!\w)", _one_line(notice), re.IGNORECASE
     )
+    return found is not None

@@ -148,6 +148,17 @@ def format_proposal(proposal: Proposal) -> str:
     return "\n".join(lines)
 
 
+def format_decision(proposal: Proposal, decision: str) -> str:
+    """The line printed after a proposal is approved or refused."""
+    old, new = proposal.current, proposal.new
+    # The fixed fee is only named when it changes too.
+    if old is not None and old.fixed == new.fixed:
+        change = f"from {old.percent:.2f}% to {new.percent:.2f}%"
+    else:
+        change = f"from {_amounts(old) if old else 'no fee'} to {_amounts(new)}"
+    return f"Proposal {proposal.id} {proposal.channel} fee change {change} {decision}"
+
+
 def _amounts(fee: Fee) -> str:
     return f"{fee.percent:.2f}% + {fee.fixed:.2f}"
 
@@ -172,22 +183,34 @@ def _review(engine: Engine, name: str, now: datetime) -> None:
             pending = [p for p in waiting_proposals(conn) if p.id > last]
         if not pending:
             return
+        if last:  # a blank line between one proposal and the next
+            print()
         proposal = pending[0]
         last = proposal.id
         print(format_proposal(proposal))
 
-        choice = ""
-        while choice not in ("a", "r", "s"):
-            try:
-                choice = input("approve, refuse or skip? [a/r/s] ").strip().lower()
-            except EOFError:  # no more input
-                return
+        choice = _ask_choice()
+        if choice is None:
+            return
         if choice == "s":
             continue
-        decide = approve if choice == "a" else refuse
+        if choice == "a":
+            decide, decision = approve, "approved"
+        else:
+            decide, decision = refuse, "refused"
         reason = decide(engine, proposal, name, now)
-        if reason:
-            print(f"not saved: {reason}")
+        print(f"not saved: {reason}" if reason else format_decision(proposal, decision))
+
+
+def _ask_choice() -> str | None:
+    """Ask until the answer is a, r or s. None if there is no more input."""
+    while True:
+        try:
+            choice = input("approve, refuse or skip? [a/r/s] ").strip().lower()
+        except EOFError:
+            return None
+        if choice in ("a", "r", "s"):
+            return choice
 
 
 def _demo(engine: Engine, entered_by: str, now: datetime) -> None:
