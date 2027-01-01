@@ -149,13 +149,13 @@ def cost_of(amount: Decimal, fee: Fee) -> Decimal:
 
 def _refusal(new: Fee, latest: Fee | None) -> str | None:
     if not 0 <= new.percent <= 100:
-        return f"percent is out of range: {_show(new.percent)}"
+        return f"percent is out of range: {show(new.percent)}"
     if _has_more_than_two_decimals(new.percent):
-        return f"percent has more than two decimals: {_show(new.percent)}"
+        return f"percent has more than two decimals: {show(new.percent)}"
     if new.fixed < 0:
-        return f"fixed fee is negative: {_show(new.fixed)}"
+        return f"fixed fee is negative: {show(new.fixed)}"
     if _has_more_than_two_decimals(new.fixed):
-        return f"fixed fee has more than two decimals: {_show(new.fixed)}"
+        return f"fixed fee has more than two decimals: {show(new.fixed)}"
     if latest is None:
         return None
     if new.valid_from <= latest.valid_from:
@@ -166,10 +166,10 @@ def _refusal(new: Fee, latest: Fee | None) -> str | None:
     if (new.percent, new.fixed) == (latest.percent, latest.fixed):
         return (
             f"nothing changes: the fee is already "
-            f"{_show(latest.percent)}% + {_show(latest.fixed)}"
+            f"{show(latest.percent)}% + {show(latest.fixed)}"
         )
     if new.percent > latest.percent * 2 or new.percent * 2 < latest.percent:
-        return f"percent jumps from {_show(latest.percent)} to {_show(new.percent)}"
+        return f"percent jumps from {show(latest.percent)} to {show(new.percent)}"
     return None
 
 
@@ -196,7 +196,7 @@ def _has_more_than_two_decimals(value: Decimal) -> bool:
     return exponent < -2 and any(digits[exponent + 2 :])
 
 
-def _show(value: Decimal) -> str:
+def show(value: Decimal) -> str:
     """Two decimals, or all of them if rounding would hide some."""
     if _has_more_than_two_decimals(value):
         return f"{value:f}".rstrip("0")

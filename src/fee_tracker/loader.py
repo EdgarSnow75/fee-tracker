@@ -101,14 +101,14 @@ def load_file(
                 reason = "; ".join(parsed)
             else:
                 channel_id = channel_ids[parsed.channel]
-                known, latest = _fees_of(conn, channel_id)
+                known, latest = fees_of(conn, channel_id)
                 verdict = check_fee(parsed.fee, known, latest)
                 if verdict.status == "known":
                     already_known += 1
                     continue
                 if verdict.status == "saved":
                     origin = f"{path.name} line {row.line}"
-                    _save(conn, channel_id, parsed.fee, origin, entered_by, now)
+                    save_fee(conn, channel_id, parsed.fee, origin, entered_by, now)
                     saved += 1
                     continue
                 reason = verdict.reason
@@ -121,7 +121,7 @@ def load_file(
     return LoadReport(path.name, len(rows), saved, already_known, refused)
 
 
-def _fees_of(conn: Connection, channel_id: int) -> tuple[list[Fee], Fee | None]:
+def fees_of(conn: Connection, channel_id: int) -> tuple[list[Fee], Fee | None]:
     """Every fee of a channel, and the one with no end date."""
     result = conn.execute(
         text(
@@ -140,13 +140,14 @@ def _fees_of(conn: Connection, channel_id: int) -> tuple[list[Fee], Fee | None]:
     return known, latest
 
 
-def _save(
+def save_fee(
     conn: Connection,
     channel_id: int,
     fee: Fee,
     source: str,
     entered_by: str,
     now: datetime,
+    approved_by: str | None = None,
 ) -> None:
     """Close the open fee of the channel, if any, and add the new one."""
     conn.execute(
@@ -159,9 +160,10 @@ def _save(
     conn.execute(
         text(
             "INSERT INTO fee_versions "
-            "(channel_id, percent, fixed, valid_from, source, entered_by, entered_at) "
+            "(channel_id, percent, fixed, valid_from, source, entered_by, "
+            "entered_at, approved_by) "
             "VALUES (:channel_id, :percent, :fixed, :valid_from, :source, "
-            ":entered_by, :entered_at)"
+            ":entered_by, :entered_at, :approved_by)"
         ),
         {
             "channel_id": channel_id,
@@ -171,6 +173,7 @@ def _save(
             "source": source,
             "entered_by": entered_by,
             "entered_at": now,
+            "approved_by": approved_by,
         },
     )
 

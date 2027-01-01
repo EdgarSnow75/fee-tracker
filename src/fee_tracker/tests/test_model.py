@@ -1,5 +1,6 @@
 from types import SimpleNamespace
 
+import httpx2
 import openai
 import pytest
 from pydantic import BaseModel
@@ -54,7 +55,7 @@ def test_request_to_the_model():
 
 def test_model_that_does_not_answer():
     def create(**arguments):
-        raise openai.APIConnectionError(request=None)
+        raise openai.APIConnectionError(request=httpx2.Request("POST", URL))
 
     with pytest.raises(ModelError) as error:
         ask_model(fake_client(create), "m", "the prompt", "the notice", Form)
