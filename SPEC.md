@@ -50,17 +50,7 @@ These are the rules when it comes to saving an entry to the database:
 - A file that is missing one of the four column is not loaded at all and must be given an error message: "fees: lotus.csv: no column named Valid from" with exit code 1.
 - Percentages and fixed fee are shown with two decimals
 
-Example Output Layout:
-lotus.csv: 9 rows read, 5 saved, 1 already known, 3 refused
-  line 6: percent is not a number: n/a
 
-channel            percent  fixed  since       10.00 costs
-Coral Pay PH        no fee
-Lotus QR TH           0.90   0.00  2026-01-01         0.09
-
-Lotus Wallet MY
-  2026-01-01 to 2026-07-01      1.80% + 0.05  lotus.csv line 3, entered by edgar
-  2026-07-01 to further notice  1.90% + 0.05  lotus.csv line 5, entered by edgar
 
 ## Commands
 These show the commands that the user should be able to run from a terminal and the examples of the outputs
@@ -68,6 +58,21 @@ These show the commands that the user should be able to run from a terminal and 
 - ```fees load SOURCE FILE --by NAME ``` loads one source file. Again, NAME is the person that goes into the entered_by column in fee_versions and relevant tables
 - ``` fees list ``` should show all the channels by name, with the fee that they are charging for today along with percentage of what they take from payments, the fixed fee that they take per payment, start date and what a payment of 10.00 dollar would cost which should be rounded to cents. Additional option ``` --on 2026-12-28 ``` would show another day. Any channel that does not have a valid fee should have "no fee".
 - ``` fees history CHANNEL ``` should show the history of fees for one channel with the oldest first, including who entered it, what its source is and who approved it if anybody did. 
+
+Example Output Layout:
+``` fees load lotus lotus.csv --by edgar ```
+lotus.csv: 9 rows read, 5 saved, 1 already known, 3 refused
+  line 6: percent is not a number: n/a
+
+``` fees list ```
+channel            percent  fixed  since       10.00 costs
+Coral Pay PH        no fee
+Lotus QR TH           0.90   0.00  2026-01-01         0.09
+
+``` fees history "Lotus Wallet MY"```
+Lotus Wallet MY
+  2026-01-01 to 2026-07-01      1.80% + 0.05  lotus.csv line 3, entered by edgar
+  2026-07-01 to further notice  1.90% + 0.05  lotus.csv line 5, entered by edgar
 
 # Part 3
 ## The Form
@@ -84,7 +89,7 @@ The order of the fields must be preserved. The LLM model will get the text of pr
 ``` fees read PATH ... ``` can take a notice, many notices or a multiple notices inside a folder. It reads the .txt notices by name.
 
 ## Checks on Reply
-The first two checks run first, in order, and the first one that fails is the only reason. If both pass, all the checks from "There is an entry for each column" down to the date run, and every reason is listed. The rules of check group 2 in part 1 run last, and only if no check before them has failed. A field that is null is not looked up in the notice, because most letters do not mention the fixed fee.
+The first two checks run first, in order, and the first one that fails is the only reason. If both pass, all the checks from "There is an entry for each column" down to the date should run, and every reason should be listed. The rules of check group 2 in part 1 run last, and only if no check before them has failed. A field that is null is not looked up in the notice, because most letters do not mention the fixed fee.
 | Check	| Reason when it fails |
 | --- | --- |
 | The reply fits the form |	`the reply does not fit the form: percent` |
@@ -97,11 +102,11 @@ The first two checks run first, in order, and the first one that fails is the on
 | The rules of check group 2 in part 1, except "We do not have it yet" | The reasons of group 2 |
 
 ## Waiting or stopped
-- If the notice does not mention a part like a missing fixed fee, that part stay as it is in the latest fee. 
+- If the notice does not mention a part like a missing fixed fee, the LLM model will put that field as null. In the case of fixed fee, the program must replace the null with the latest valid fixed fee from that channel's history. 
 - If the reply of the LLM passes every check, it gets the `waiting` status which waits for a person to approve it and add it to fee_versions tables from the proposals table.
 - Any other replies must be in the `stopped` status with all the reasons for why it stopped listed. The person for approval will read the notice.
 - If the notice names a percentage that is either not the latest fee (which means that fee does not match it) nor the new one (two percentages like 1.90 and 2.80 inside the same notice), we add a warning: ```the notice also names 1.90%; read it in full```
-- Reading a notice will replace its propsal unless somebody has decided on approving, or refusing
+- Reading a notice will replace its proposal unless somebody has decided on approving, or refusing
 - Example Output after ```fees read``` :
 ```
 p1.txt: proposal 1, waiting
