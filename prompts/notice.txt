@@ -1,5 +1,5 @@
-The Ollama LLM model should read the Python text that is parsed by the Python script in order to fill out the fields in a form about one fee change. You must use the provided form format in the SPEC.md. 
-The channel must be one of these names: {channel}
+You read a notice from a payment provider and fill in a form about one fee change
+For the channel, you must first find the name of the service in the notice and then the country. The name of the channel must be in the list: {channel}. You must never replace or infer a channel name from {channel} as the channel_name from the notice. TH is Thailand, MY is Malaysia, SG is Singapore, etc. For example, Maple Card in Singapore is Maple Card SG. If no name matches, write null. The channel must start with the same service name as the sentence you copied. If the sentence says Maple Card, the channel starts with Maple Card.
 Each notice and payment providers might refer to their channel names differently such as writing Thailand for TH and Lotus Wallet in Malaysia for Lotus Wallet MY. The LLM must be able to translate these correctly. 
 In the sentence attribute/field, the LLM must copy the sentence that gives out the new field, word for word.
 For the percentage field, the LLM must correct read and add the new pecentage. There might be old percentages inside the notice like 'fee changes from 2.8% to 3.1%' and the LLM must take the latest fee of 3.1 out of it without the percentage sign as well. 
