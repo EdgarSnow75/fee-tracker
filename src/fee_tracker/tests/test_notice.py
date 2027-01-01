@@ -129,14 +129,14 @@ def test_line_breaks_and_double_spaces_do_not_count():
 
 @pytest.mark.parametrize("written", ["2.8%", "2.80 %", "2.8 percent", "2.80 percent"])
 def test_percent_before_a_sign_or_the_word(written):
-    notice = f"It is {written} from 1 January 2027."
+    notice = f"Lotus Wallet: it is {written} from 1 January 2027."
 
     assert check_reply(answer(percent=Decimal("2.80")), notice) == []
 
 
 @pytest.mark.parametrize("written", ["12.8%", "2.80 dollars", "USD 2.80"])
 def test_percent_that_is_not_written_as_one(written):
-    notice = f"It is {written} from 1 January 2027."
+    notice = f"Lotus Wallet: it is {written} from 1 January 2027."
 
     assert check_reply(answer(percent=Decimal("2.80")), notice) == [
         "2.80% is not in the notice"
@@ -145,7 +145,7 @@ def test_percent_that_is_not_written_as_one(written):
 
 @pytest.mark.parametrize("written", ["USD 0.25", "$0.25", "$ 0.25"])
 def test_fixed_fee_after_usd_or_a_dollar_sign(written):
-    notice = f"It is {written} from 1 January 2027."
+    notice = f"Lotus Wallet: it is {written} from 1 January 2027."
 
     assert check_reply(answer(fixed=Decimal("0.25")), notice) == []
 
@@ -155,13 +155,13 @@ def test_fixed_fee_after_usd_or_a_dollar_sign(written):
     ["1 January 2027", "1 Jan 2027", "January 1, 2027", "01/01/2027", "2027-01-01"],
 )
 def test_ways_to_write_the_date(written):
-    notice = f"It is 2.80% from {written}."
+    notice = f"Lotus Wallet: it is 2.80% from {written}."
 
     assert check_reply(answer(percent=Decimal("2.80")), notice) == []
 
 
 def test_date_is_not_found_inside_another_date():
-    notice = "It is 2.80% from 11 January 2027."
+    notice = "Lotus Wallet: it is 2.80% from 11 January 2027."
 
     assert check_reply(answer(percent=Decimal("2.80")), notice) == [
         "2027-01-01 is not in the notice"
@@ -228,3 +228,38 @@ def test_group_2_runs_only_when_nothing_else_failed():
 
     assert judgement.status == "stopped"
     assert judgement.reasons == ["28.00% is not in the notice"]
+
+
+# p2 is about Coral Pay. The fees are the latest ones after `fees demo`.
+@pytest.mark.parametrize(
+    "channel, latest, name",
+    [
+        (
+            "Reef Mobile PH",
+            Fee(Decimal("13.00"), Decimal("0.05"), date(2026, 11, 1)),
+            "Reef Mobile",
+        ),
+        (
+            "Palm Transfer PH",
+            Fee(Decimal("1.20"), Decimal("0.20"), date(2026, 1, 1)),
+            "Palm Transfer",
+        ),
+    ],
+)
+def test_channel_that_the_notice_does_not_name(root, channel, latest, name):
+    path = root / "data" / "notices" / "practice" / "p2.txt"
+    notice = path.read_text(encoding="utf-8")
+    # The reply of the model for p2, apart from the channel.
+    text = reply(
+        sentence="On 1 February 2027 the fee for Coral Pay in the Philippines "
+        "goes from 2.00% to 2.20%",
+        channel=channel,
+        percent="2.20",
+        fixed="0.05",
+        starts_on="2027-02-01",
+    )
+
+    judgement = judge_reply(text, notice, make_form([channel]), {channel: latest})
+
+    assert judgement.status == "stopped"
+    assert judgement.reasons == [f"{name} is not in the notice"]

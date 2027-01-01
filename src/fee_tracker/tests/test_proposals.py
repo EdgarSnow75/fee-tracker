@@ -288,6 +288,33 @@ def test_skip_goes_on_to_the_next(demo, model, monkeypatch):
     assert fee_count(demo) == 17
 
 
+@pytest.mark.parametrize("key, decision", [("a", "approved"), ("r", "refused")])
+def test_review_says_what_was_decided(demo, model, monkeypatch, capsys, key, decision):
+    assert read(model, P1, P2) == 0
+    capsys.readouterr()
+
+    assert review(monkeypatch, "s", key) == 0
+
+    out = capsys.readouterr().out
+    # A blank line comes before the next proposal, and none after the last one.
+    assert "[a/r/s] \n\nproposal 2, from p2.txt\n" in out
+    assert out.endswith(
+        f"[a/r/s] \nProposal 2 Coral Pay PH fee change from 2.00% to 2.20% {decision}\n"
+    )
+
+
+def test_review_names_the_fixed_fee_when_it_changes(demo, model, monkeypatch, capsys):
+    assert read(model, f"{PRACTICE}/p6.txt") == 0
+    capsys.readouterr()
+
+    assert review(monkeypatch, "a") == 0
+
+    assert capsys.readouterr().out.endswith(
+        "Proposal 1 Palm Transfer PH fee change "
+        "from 1.20% + 0.20 to 1.20% + 0.25 approved\n"
+    )
+
+
 def test_no_transaction_is_open_while_waiting_for_a_person(demo, model, monkeypatch):
     assert read(model, P1, P2) == 0
     seen = []
