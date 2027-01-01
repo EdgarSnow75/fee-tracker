@@ -24,8 +24,8 @@ our_sheet.csv: 3 rows read, 3 saved, 0 already known, 0 refused
 ## Current State
 - The fees table: Done
 - The table and rules in PostgreSQL: Done
-- Loading the files of the providers (made-up) with guardrails: done
-- Reading fee notices with a language model with checks in code and human-in-the-loop review: Planned
+- Loading the files of the providers (made-up) with guardrails: Done
+- Reading fee notices with a language model with checks in code and human-in-the-loop review: Done
 - Accuracy Verification Test on Twenty Test Notices: Planned
 
 ## Current Guardrails in the database
