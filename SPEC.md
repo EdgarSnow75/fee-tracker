@@ -95,6 +95,7 @@ The first two checks run first, in order, and the first one that fails is the on
 | The reply fits the form |	`the reply does not fit the form: percent` |
 | It is not empty: there is a channel, a percentage or a fixed fee |	`no single fee change found` |
 | There is an entry for each column: a channel, a start date, and a percentage or a fixed fee	| `no channel`, `no start date`, `no new fee` |
+| The name of the channel, without the two letters of the country, stands in the notice. Capital letters do not count | `Reef Mobile is not in the notice` |
 | The sentence stands in the notice, word for word. Line breaks and double spaces do not count | `the sentence is not in the notice` |
 |The percentage stands in the notice, before a % sign or the word percent |	`28.00% is not in the notice` |
 | The fixed fee stands in the notice, after USD or a dollar sign |	`0.10 dollars is not in the notice` |
@@ -123,6 +124,7 @@ Using ``` fees review --by NAME ``` goes through all the waiting proposals
 - If the check_fee passes after an approval, in one transaction, it should mark the proposal, only if its still waiting (conditional check), changes the current fee's valid_to to the new_fee's valid_from and add the new fee. Set that proposal to `approved`
 - source is the name of the notice, entered_by is fees read and approved_by is NAME
 - When a fee cannot be saved, print ``` not saved: ``` with the reason (``` somebody else has already decided ``` if the proposal has been decided already by other people)
+- After a proposal is approved or refused, print Proposal 2 Coral Pay PH fee change from 2.00% to 2.20% rejected (or approved), with a blank line before the next proposal. The fixed fee is also named when it changes.
 - Each review decision is a transaction of its own and no transaction is open whil e the program waits for a user's answer. 
 - Example Output:
 ```
