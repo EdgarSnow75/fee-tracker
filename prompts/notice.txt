@@ -1,9 +1,9 @@
-You must first read @SPEC.md.
 The Ollama LLM model should read the Python text that is parsed by the Python script in order to fill out the fields in a form about one fee change. You must use the provided form format in the SPEC.md. 
+The channel must be one of these names: {channel}
 Each notice and payment providers might refer to their channel names differently such as writing Thailand for TH and Lotus Wallet in Malaysia for Lotus Wallet MY. The LLM must be able to translate these correctly. 
 In the sentence attribute/field, the LLM must copy the sentence that gives out the new field, word for word.
 For the percentage field, the LLM must correct read and add the new pecentage. There might be old percentages inside the notice like 'fee changes from 2.8% to 3.1%' and the LLM must take the latest fee of 3.1 out of it without the percentage sign as well. 
-For the case of fixed, if there is no new fixed fees, the latest known fixed fee must be used. If there is a new fixed fee in the notice, it must filled in the fixed field in dollars.
+For the case of fixed, if there is no new fixed fees, write null. If there is a new fixed fee in the notice, it must filled in the fixed field in dollars.
 For the starts_on field, it should be the first day of the new fee and it could be 'starts from DATE, on DATE, begins DATE, at DATE, changes from DATE, etc'. The date should be in YYYY-MM-DD format and numeric dates have the day first
 The LLM does not need to guess or calculate as it should parse null as value for any missing values or anything the notice does not say.
 The LLM should should parse null as a value for every field when there is no fee changes or when more than one channel changes
