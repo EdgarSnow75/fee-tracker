@@ -102,7 +102,7 @@ The first two checks run first, in order, and the first one that fails is the on
 | The rules of check group 2 in part 1, except "We do not have it yet" | The reasons of group 2 |
 
 ## Waiting or stopped
-- If the notice does not mention a part like a missing fixed fee, the LLM model will put that field as null. In the case of fixed fee, the program must replace the null with the latest valid fixed fee from that channel's history. 
+- If the notice does not mention a part like a missing fixed fee, the LLM model will put that field as null.The program must replace the null with the latest valid value for that field from that channel's history. 
 - If the reply of the LLM passes every check, it gets the `waiting` status which waits for a person to approve it and add it to fee_versions tables from the proposals table.
 - Any other replies must be in the `stopped` status with all the reasons for why it stopped listed. The person for approval will read the notice.
 - If the notice names a percentage that is either not the latest fee (which means that fee does not match it) nor the new one (two percentages like 1.90 and 2.80 inside the same notice), we add a warning: ```the notice also names 1.90%; read it in full```
